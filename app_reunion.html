@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ReunionPro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --accent: #00c896;
+  --accent-rgb: 0,200,150;
+  --bg: #0c0d10;
+  --surface: #13141a;
+  --surface2: #1c1d26;
+  --border: #252630;
+  --text: #eeeef5;
+  --muted: #666780;
+  --danger: #ff4560;
+  --warn: #ffb347;
+  --radius: 14px;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.app-header {
+  padding: 18px 18px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.app-logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.app-logo em { color: var(--accent); font-style: normal; }
+.header-actions { display: flex; gap: 8px; }
+.icon-btn {
+  width: 38px; height: 38px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  color: var(--text);
+  transition: background .15s;
+}
+.icon-btn:active { background: var(--border); }
+
+/* ── TABS ── */
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  padding: 14px 18px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-pill {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface2);
+  color: var(--muted);
+  border: none;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.tab-pill.active {
+  background: var(--accent);
+  color: #0c0d10;
+}
+
+/* ── PAGES ── */
+.page { display: none; padding: 14px 18px 110px; }
+.page.active { display: block; }
+
+/* ── SECTION LABEL ── */
+.slabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin: 16px 0 8px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+/* ── FORM ── */
+.fl { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 5px; }
+input, textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  outline: none;
+  margin-bottom: 10px;
+  transition: border-color .18s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: vertical; min-height: 64px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ── BUTTON ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 12px;
+  border-radius: 10px;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 700; font-size: 13px;
+  cursor: pointer; border: none;
+  transition: all .18s;
+}
+.btn:active { transform: scale(.97); }
+.btn-accent { background: var(--accent); color: #0c0d10; }
+.btn-ghost {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 8px; }
+
+/* ── TIMER ── */
+.timer-wrap {
+  text-align: center;
+  padding: 10px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.timer-face {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 48px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.timer-face.running { animation: blink 1.8s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.55} }
+.timer-sub {
+  font-size: 11px; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 6px; letter-spacing: 1px;
+}
+.timer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+
+/* ── PARTICIPANTS TAGS ── */
+.ptags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ptag {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ptag .del { background:none; border:none; color:var(--danger); cursor:pointer; font-size:14px; padding:0; width:auto; }
+.add-row { display: flex; gap: 8px; }
+.add-row input { margin-bottom: 0; flex:1; }
+
+/* ── SUJETS / INTERVENANTS ── */
+.sujet-item {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sujet-info { flex:1; }
+.sujet-title { font-size: 13px; font-weight: 700; }
+.sujet-int {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  margin-top: 3px;
+}
+.sujet-del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; padding:4px; }
+
+/* ── AGENDA SEMAINE ── */
+.week-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.week-nav { display: flex; gap: 6px; }
+.week-nav button {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px;
+  padding: 6px 10px; cursor: pointer; font-size: 14px;
+}
+.week-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent);
+}
+
+.day-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.day-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.day-name {
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.day-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  background: var(--accent);
+  color: #0c0d10;
+  border-radius: 20px;
+  padding: 2px 8px;
+  display: none;
+}
+.day-count.has { display: inline; }
+.day-body { padding: 0 14px 12px; display: none; }
+.day-body.open { display: block; }
+.pt-item {
+  background: var(--surface2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.pt-item-text { flex:1; font-size: 13px; }
+.pt-priority {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.p-high { background: rgba(255,69,96,.15); color: var(--danger); }
+.p-med { background: rgba(255,179,71,.15); color: var(--warn); }
+.p-low { background: rgba(0,200,150,.12); color: var(--accent); }
+.pt-del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px; }
+
+/* ── MEETING LIST ── */
+.m-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 8px;
+  position: relative; overflow: hidden;
+}
+.m-item::before {
+  content:''; position:absolute; left:0;top:0;bottom:0;
+  width:3px; background: var(--accent);
+}
+.m-item-title { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+.m-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 3px 8px;
+  background: var(--surface2);
+  border-radius: 6px; color: var(--muted);
+}
+.pill.a { color: var(--accent); }
+.pill.o { color: var(--warn); }
+.pill.b { color: #7eb8ff; }
+.m-item-btns { display: flex; gap: 6px; }
+
+/* ── QR MODAL ── */
+.qr-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: inline-block;
+  margin: 0 auto;
+}
+.qr-section {
+  text-align: center;
+}
+.qr-label { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.qr-input-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.qr-input-row input { margin-bottom: 0; flex:1; }
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset:0;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px);
+  z-index: 100; display:none;
+  align-items: flex-end; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 18px 40px;
+  width:100%; max-width:430px;
+  max-height: 92vh; overflow-y: auto;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from{transform:translateY(50px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-handle { width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px; }
+.modal-title { font-size:18px;font-weight:800;margin-bottom:16px;letter-spacing:-.5px; }
+.modal-2cols { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+
+/* ── SETTINGS ── */
+.color-swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 16px; }
+.swatch {
+  width: 40px; height: 40px; border-radius: 10px;
+  cursor: pointer; border: 3px solid transparent;
+  transition: all .18s;
+}
+.swatch.active { border-color: #fff; transform: scale(1.1); }
+.custom-color-row { display: flex; gap: 10px; align-items: center; }
+.custom-color-row input[type=color] {
+  width: 48px; height: 40px; padding: 2px;
+  border-radius: 10px; cursor: pointer; margin-bottom: 0;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--accent); color:#0c0d10;
+  font-weight:700; font-size:13px;
+  padding: 10px 20px; border-radius:30px;
+  opacity:0; transition:all .3s; z-index:300;
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── BOTTOM NAV ── */
+.bnav {
+  position: fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px;
+  background: rgba(13,14,20,.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bnav-btn {
+  flex:1; padding:12px 8px;
+  background:none; border:none; color:var(--muted);
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:11px; font-weight:500;
+  cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; gap:3px; transition:color .18s;
+}
+.bnav-btn .ni { font-size:18px; }
+.bnav-btn.active { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-logo">Reunion<em>Pro</em></div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openQrScanner()" title="QR Code">⬛</button>
+    <button class="icon-btn" onclick="openSettings()" title="Paramètres">🎨</button>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-pill active" onclick="goTab('timer')" id="tp-timer">⏱ Chrono</button>
+  <button class="tab-pill" onclick="goTab('agenda')" id="tp-agenda">📅 Agenda S+1</button>
+  <button class="tab-pill" onclick="goTab('history')" id="tp-history">📋 Réunions</button>
+</div>
+
+<!-- ═══════════════ TIMER / NOUVELLE RÉUNION ═══════════════ -->
+<div class="page active" id="page-timer">
+
+  <div class="slabel">Chronomètre réunion</div>
+  <div class="card">
+    <div class="timer-wrap">
+      <div class="timer-face" id="timerFace">00:00:00</div>
+      <div class="timer-sub" id="timerSub">— EN ATTENTE —</div>
+    </div>
+    <div class="timer-btns">
+      <button class="btn btn-accent" id="btnSS" onclick="toggleTimer()">▶ Démarrer</button>
+      <button class="btn btn-ghost" onclick="resetTimer()">↺ Réinitialiser</button>
+    </div>
+  </div>
+
+  <div class="slabel">Nouvelle réunion</div>
+  <div class="card">
+    <div class="fl">Titre *</div>
+    <input type="text" id="mTitle" placeholder="Ex: Point Lean quotidien, Kaizen...">
+
+    <div class="row2">
+      <div>
+        <div class="fl">Date</div>
+        <input type="date" id="mDate">
+      </div>
+      <div>
+        <div class="fl">Type</div>
+        <select id="mType">
+          <option>Point quotidien</option>
+          <option>Résolution problème</option>
+          <option>Revue performance</option>
+          <option>Kaizen</option>
+          <option>Formation</option>
+          <option>Autre</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div class="fl">Participants</div>
+    <div class="ptags" id="ptags"></div>
+    <div class="add-row" style="margin-bottom:10px;">
+      <input type="text" id="ptInput" placeholder="Nom + rôle (ex: M. Dupont – Chef équipe)">
+      <button class="btn btn-ghost btn-sm" onclick="addPt()">+ Ajouter</button>
+    </div>
+
+    <!-- SUJETS PAR INTERVENANT -->
+    <div class="fl" style="margin-top:4px;">Sujets abordés — par intervenant</div>
+    <div id="sujetsList"></div>
+    <div class="row2" style="margin-bottom:6px;">
+      <input type="text" id="sujetText" placeholder="Sujet / point abordé" style="margin-bottom:0">
+      <input type="text" id="sujetInt" placeholder="Intervenant" style="margin-bottom:0">
+    </div>
+    <button class="btn btn-ghost" style="margin-bottom:12px;" onclick="addSujet()">+ Ajouter sujet</button>
+
+    <!-- ORDRE DU JOUR -->
+    <div class="fl">Notes complémentaires</div>
+    <textarea id="mNotes" placeholder="Décisions prises, points ouverts, remarques..."></textarea>
+
+    <!-- ACTIONS -->
+    <div class="fl">Actions à suivre</div>
+    <div id="actionsList"></div>
+    <div class="row2" style="margin-bottom:6px;">
+      <input type="text" id="actText" placeholder="Action" style="margin-bottom:0">
+      <input type="text" id="actOwner" placeholder="Responsable" style="margin-bottom:0">
+    </div>
+    <button class="btn btn-ghost" style="margin-bottom:12px;" onclick="addAct()">+ Ajouter action</button>
+
+    <button class="btn btn-accent" onclick="saveMeeting()">💾 Enregistrer la réunion</button>
+  </div>
+</div>
+
+<!-- ═══════════════ AGENDA SEMAINE SUIVANTE ═══════════════ -->
+<div class="page" id="page-agenda">
+
+  <div class="slabel">Points à développer</div>
+  <div class="week-header">
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">‹</button>
+      <button onclick="changeWeek(1)">›</button>
+    </div>
+    <div class="week-label" id="weekLabel">Semaine S+1</div>
+    <button class="btn btn-ghost btn-sm" onclick="openAddPtModal()">+ Ajouter</button>
+  </div>
+
+  <div id="weekDays"></div>
+</div>
+
+<!-- ═══════════════ HISTORIQUE RÉUNIONS ═══════════════ -->
+<div class="page" id="page-history">
+  <div class="slabel">Réunions enregistrées</div>
+  <div id="historyList"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODAL : DÉTAIL RÉUNION -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="detailContent"></div>
+    <button class="btn btn-ghost" onclick="closeOverlay('detailOverlay')" style="margin-top:12px;">Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL : AJOUTER POINT AGENDA -->
+<div class="overlay" id="addPtOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📅 Nouveau point S+1</div>
+    <div class="fl">Point à développer *</div>
+    <textarea id="ptText" placeholder="Décrire le point à traiter la semaine prochaine..." style="min-height:80px;"></textarea>
+    <div class="row2">
+      <div>
+        <div class="fl">Jour cible</div>
+        <select id="ptDay">
+          <option value="0">Lundi</option>
+          <option value="1">Mardi</option>
+          <option value="2">Mercredi</option>
+          <option value="3">Jeudi</option>
+          <option value="4">Vendredi</option>
+        </select>
+      </div>
+      <div>
+        <div class="fl">Priorité</div>
+        <select id="ptPrio">
+          <option value="high">🔴 Haute</option>
+          <option value="med">🟡 Moyenne</option>
+          <option value="low">🟢 Basse</option>
+        </select>
+      </div>
+    </div>
+    <div class="fl">Responsable</div>
+    <input type="text" id="ptResp" placeholder="Nom du responsable">
+    <div class="modal-2cols" style="gap:8px;">
+      <button class="btn btn-ghost" onclick="closeOverlay('addPtOverlay')">Annuler</button>
+      <button class="btn btn-accent" onclick="savePt()">✅ Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : QR CODE -->
+<div class="overlay" id="qrOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⬛ QR Code Réunion</div>
+    <div class="qr-input-row">
+      <input type="text" id="qrInput" placeholder="Titre ou lien de la réunion">
+      <button class="btn btn-accent btn-sm" onclick="generateQr()">Générer</button>
+    </div>
+    <div class="qr-section">
+      <div class="qr-label" id="qrLabel">Entrez un texte ou lien ci-dessus</div>
+      <div class="qr-box" id="qrBox" style="display:none;">
+        <div id="qrCanvas"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="closeOverlay('qrOverlay')" style="margin-top:16px;">Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL : PARAMÈTRES COULEUR -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎨 Thème couleur</div>
+    <div class="slabel">Couleurs prédéfinies</div>
+    <div class="color-swatches" id="swatchGrid"></div>
+    <div class="slabel">Couleur personnalisée</div>
+    <div class="custom-color-row">
+      <input type="color" id="customColor" value="#00c896">
+      <button class="btn btn-accent btn-sm" onclick="applyCustomColor()">Appliquer</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px;">Le thème est sauvegardé automatiquement.</p>
+    <button class="btn btn-ghost" onclick="closeOverlay('settingsOverlay')" style="margin-top:16px;">Fermer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="bnav">
+  <button class="bnav-btn active" onclick="goTab('timer')" id="bn-timer">
+    <span class="ni">⏱</span>Chrono
+  </button>
+  <button class="bnav-btn" onclick="goTab('agenda')" id="bn-agenda">
+    <span class="ni">📅</span>Agenda
+  </button>
+  <button class="bnav-btn" onclick="goTab('history')" id="bn-history">
+    <span class="ni">📋</span>Réunions
+  </button>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+let meetings = JSON.parse(localStorage.getItem('rp_meetings') || '[]');
+let weekPoints = JSON.parse(localStorage.getItem('rp_weekpoints') || '[]');
+let participants = [], sujets = [], actions = [];
+let timerInterval = null, timerSec = 0, timerOn = false;
+let weekOffset = 1; // S+1 par défaut
+let qrInstance = null;
+
+const DAYS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+const COLORS = ['#00c896','#ff6b35','#7eb8ff','#c084fc','#f43f5e','#fb923c','#facc15','#34d399','#22d3ee','#a78bfa'];
+
+// ── INIT ─────────────────────────────────────────────────────
+(function init() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('mDate').value = today;
+  loadTheme();
+  renderSwatches();
+  renderWeek();
+  renderHistory();
+  document.getElementById('ptInput').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();addPt();} });
+  document.getElementById('sujetText').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();addSujet();} });
+})();
+
+// ── TABS ─────────────────────────────────────────────────────
+function goTab(t) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-pill').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  document.getElementById('tp-'+t).classList.add('active');
+  document.getElementById('bn-'+t).classList.add('active');
+}
+
+// ── TIMER ─────────────────────────────────────────────────────
+function toggleTimer() {
+  if (!timerOn) {
+    timerOn = true;
+    timerInterval = setInterval(()=>{ timerSec++; updateFace(); }, 1000);
+    document.getElementById('btnSS').textContent = '⏸ Pause';
+    document.getElementById('timerSub').textContent = '● EN COURS...';
+    document.getElementById('timerFace').classList.add('running');
+  } else {
+    clearInterval(timerInterval); timerOn = false;
+    document.getElementById('btnSS').textContent = '▶ Reprendre';
+    document.getElementById('timerSub').textContent = '⏸ EN PAUSE';
+    document.getElementById('timerFace').classList.remove('running');
+  }
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerOn = false; timerSec = 0;
+  document.getElementById('timerFace').textContent = '00:00:00';
+  document.getElementById('timerFace').classList.remove('running');
+  document.getElementById('btnSS').textContent = '▶ Démarrer';
+  document.getElementById('timerSub').textContent = '— EN ATTENTE —';
+}
+function updateFace() {
+  const h=String(Math.floor(timerSec/3600)).padStart(2,'0');
+  const m=String(Math.floor((timerSec%3600)/60)).padStart(2,'0');
+  const s=String(timerSec%60).padStart(2,'0');
+  document.getElementById('timerFace').textContent = `${h}:${m}:${s}`;
+}
+
+// ── PARTICIPANTS ───────────────────────────────────────────────
+function addPt() {
+  const v = document.getElementById('ptInput').value.trim();
+  if(!v) return;
+  participants.push(v);
+  document.getElementById('ptInput').value = '';
+  renderPtags();
+}
+function removePt(i) { participants.splice(i,1); renderPtags(); }
+function renderPtags() {
+  document.getElementById('ptags').innerHTML = participants.map((p,i)=>
+    `<div class="ptag">${p}<button class="del" onclick="removePt(${i})">✕</button></div>`
+  ).join('');
+}
+
+// ── SUJETS / INTERVENANTS ─────────────────────────────────────
+function addSujet() {
+  const text = document.getElementById('sujetText').value.trim();
+  const int_ = document.getElementById('sujetInt').value.trim();
+  if(!text) return;
+  sujets.push({ text, int: int_ });
+  document.getElementById('sujetText').value = '';
+  document.getElementById('sujetInt').value = '';
+  renderSujets();
+}
+function removeSujet(i) { sujets.splice(i,1); renderSujets(); }
+function renderSujets() {
+  const el = document.getElementById('sujetsList');
+  el.innerHTML = sujets.map((s,i)=>`
+    <div class="sujet-item">
+      <div class="sujet-info">
+        <div class="sujet-title">${s.text}</div>
+        ${s.int ? `<div class="sujet-int">↳ ${s.int}</div>` : ''}
+      </div>
+      <button class="sujet-del" onclick="removeSujet(${i})">🗑</button>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:12px;padding:4px 0 8px;">Aucun sujet ajouté</div>';
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────
+function addAct() {
+  const text = document.getElementById('actText').value.trim();
+  const owner = document.getElementById('actOwner').value.trim();
+  if(!text) return;
+  actions.push({text,owner,done:false});
+  document.getElementById('actText').value='';
+  document.getElementById('actOwner').value='';
+  renderActs();
+}
+function renderActs() {
+  const el = document.getElementById('actionsList');
+  el.innerHTML = actions.map((a,i)=>`
+    <div class="sujet-item">
+      <div class="sujet-info">
+        <div class="sujet-title">${a.done?'<s>'+a.text+'</s>':a.text}</div>
+        ${a.owner?`<div class="sujet-int">@${a.owner}</div>`:''}
+      </div>
+      <button class="sujet-del" onclick="toggleAct(${i})">${a.done?'↩':'✅'}</button>
+      <button class="sujet-del" onclick="removeAct(${i})">🗑</button>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:12px;padding:4px 0 8px;">Aucune action</div>';
+}
+function toggleAct(i) { actions[i].done=!actions[i].done; renderActs(); }
+function removeAct(i) { actions.splice(i,1); renderActs(); }
+
+// ── SAVE MEETING ───────────────────────────────────────────────
+function saveMeeting() {
+  const title = document.getElementById('mTitle').value.trim();
+  if(!title) { showToast('⚠ Titre requis'); return; }
+  const m = {
+    id: Date.now(),
+    title,
+    date: document.getElementById('mDate').value,
+    type: document.getElementById('mType').value,
+    participants:[...participants],
+    sujets:[...sujets],
+    notes: document.getElementById('mNotes').value,
+    actions:[...actions],
+    duration: timerSec
+  };
+  meetings.unshift(m);
+  localStorage.setItem('rp_meetings', JSON.stringify(meetings));
+  // reset
+  document.getElementById('mTitle').value='';
+  document.getElementById('mNotes').value='';
+  participants=[]; sujets=[]; actions=[];
+  renderPtags(); renderSujets(); renderActs();
+  resetTimer();
+  renderHistory();
+  showToast('✅ Réunion enregistrée');
+  goTab('history');
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if(!meetings.length) {
+    el.innerHTML='<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:13px;"><div style="font-size:32px;margin-bottom:8px;opacity:.4;">📋</div>Aucune réunion</div>';
+    return;
+  }
+  el.innerHTML = meetings.map(m=>{
+    const dur = m.duration ? fmtSec(m.duration) : '—';
+    const date = m.date ? new Date(m.date).toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'}) : '—';
+    const doneActs = m.actions.filter(a=>a.done).length;
+    return `<div class="m-item">
+      <div class="m-item-title">${m.title}</div>
+      <div class="m-pills">
+        <span class="pill">📅 ${date}</span>
+        <span class="pill a">⏱ ${dur}</span>
+        <span class="pill">👥 ${m.participants.length}</span>
+        <span class="pill o">📌 ${m.sujets.length} sujets</span>
+        <span class="pill b">✅ ${doneActs}/${m.actions.length}</span>
+      </div>
+      <div class="m-item-btns">
+        <button class="btn btn-ghost btn-sm" onclick="viewMeeting(${m.id})">Détail</button>
+        <button class="btn btn-accent btn-sm" onclick="qrFromMeeting(${m.id})">QR</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteMeeting(${m.id})">Suppr.</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteMeeting(id) {
+  meetings = meetings.filter(m=>m.id!==id);
+  localStorage.setItem('rp_meetings',JSON.stringify(meetings));
+  renderHistory(); showToast('🗑 Supprimée');
+}
+
+function viewMeeting(id) {
+  const m = meetings.find(x=>x.id===id);
+  if(!m) return;
+  const dur = m.duration ? fmtSec(m.duration) : '—';
+  const date = m.date ? new Date(m.date).toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) : '—';
+  let html = `<div class="modal-title">${m.title}</div>
+    <div class="m-pills" style="margin-bottom:14px;">
+      <span class="pill">📅 ${date}</span>
+      <span class="pill a">⏱ ${dur}</span>
+      <span class="pill b">${m.type}</span>
+    </div>`;
+
+  if(m.participants.length) {
+    html += `<div class="slabel">Participants (${m.participants.length})</div>
+      <div class="ptags" style="margin-bottom:14px;">${m.participants.map(p=>`<div class="ptag">${p}</div>`).join('')}</div>`;
+  }
+
+  if(m.sujets.length) {
+    html += `<div class="slabel">Compte-rendu — Sujets par intervenant</div>`;
+    html += m.sujets.map(s=>`
+      <div class="sujet-item" style="margin-bottom:6px;">
+        <div class="sujet-info">
+          <div class="sujet-title">▸ ${s.text}</div>
+          ${s.int?`<div class="sujet-int">↳ Intervenant : ${s.int}</div>`:''}
+        </div>
+      </div>`).join('');
+  }
+
+  if(m.notes) {
+    html += `<div class="slabel" style="margin-top:14px;">Notes</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px;">${m.notes.replace(/\n/g,'<br>')}</div>`;
+  }
+
+  if(m.actions.length) {
+    html += `<div class="slabel">Actions (${m.actions.filter(a=>a.done).length}/${m.actions.length} faites)</div>`;
+    html += m.actions.map(a=>`
+      <div class="sujet-item">
+        <div class="sujet-info">
+          <div class="sujet-title">${a.done?'<s>'+a.text+'</s>':a.text}</div>
+          ${a.owner?`<div class="sujet-int">@${a.owner}</div>`:''}
+        </div>
+        <div style="font-size:16px;">${a.done?'✅':'⬜'}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('detailContent').innerHTML = html;
+  openOverlay('detailOverlay');
+}
+
+function qrFromMeeting(id) {
+  const m = meetings.find(x=>x.id===id);
+  if(!m) return;
+  document.getElementById('qrInput').value = `${m.title} — ${m.date}`;
+  openOverlay('qrOverlay');
+  setTimeout(()=>generateQr(),100);
+}
+
+// ── AGENDA SEMAINE ─────────────────────────────────────────────
+function changeWeek(d) { weekOffset += d; renderWeek(); }
+
+function getWeekDates(offset) {
+  const now = new Date();
+  const day = now.getDay(); // 0=dim
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (day===0?6:day-1) + offset*7);
+  return Array.from({length:5},(_,i)=>{
+    const d = new Date(monday); d.setDate(monday.getDate()+i); return d;
+  });
+}
+
+function renderWeek() {
+  const dates = getWeekDates(weekOffset);
+  const s = weekOffset===1 ? 'S+1' : weekOffset===0 ? 'Cette semaine' : `S${weekOffset>=0?'+':''}${weekOffset}`;
+  document.getElementById('weekLabel').textContent = s + ` (${dates[0].toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})} – ${dates[4].toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})})`;
+
+  const el = document.getElementById('weekDays');
+  el.innerHTML = DAYS.map((dayName,di)=>{
+    const dateStr = dates[di].toISOString().split('T')[0];
+    const pts = weekPoints.filter(p=>p.dayIndex===di && p.weekStr===dateStr.slice(0,7));
+    const prio = {high:'🔴',med:'🟡',low:'🟢'};
+    const prioClass = {high:'p-high',med:'p-med',low:'p-low'};
+    return `<div class="day-row">
+      <div class="day-header" onclick="toggleDay('day-${di}')">
+        <div class="day-name">
+          ${dayName}
+          <span class="day-count ${pts.length?'has':''}">${pts.length||''}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">${dates[di].toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}</div>
+      </div>
+      <div class="day-body" id="day-${di}">
+        ${pts.length ? pts.map((pt,pi)=>`
+          <div class="pt-item">
+            <div class="pt-item-text">${pt.text}${pt.resp?`<div style="font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-top:2px;">@${pt.resp}</div>`:''}</div>
+            <span class="pt-priority ${prioClass[pt.prio]}">${prio[pt.prio]}</span>
+            <button class="pt-del" onclick="deletePt('${pt.id}')">✕</button>
+          </div>`).join('') : '<div style="color:var(--muted);font-size:12px;padding:2px 0 4px;">Aucun point</div>'}
+        <button class="btn btn-ghost" style="font-size:12px;padding:8px;margin-top:4px;" onclick="openAddPtModal(${di})">+ Ajouter point</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleDay(id) {
+  const b = document.getElementById(id);
+  b.classList.toggle('open');
+}
+
+function openAddPtModal(dayIndex=0) {
+  document.getElementById('ptText').value='';
+  document.getElementById('ptResp').value='';
+  document.getElementById('ptDay').value = String(dayIndex);
+  document.getElementById('ptPrio').value = 'med';
+  openOverlay('addPtOverlay');
+}
+
+function savePt() {
+  const text = document.getElementById('ptText').value.trim();
+  if(!text) { showToast('⚠ Texte requis'); return; }
+  const dates = getWeekDates(weekOffset);
+  const di = parseInt(document.getElementById('ptDay').value);
+  const weekStr = dates[di].toISOString().slice(0,7);
+  weekPoints.push({
+    id: Date.now()+'',
+    text,
+    resp: document.getElementById('ptResp').value.trim(),
+    prio: document.getElementById('ptPrio').value,
+    dayIndex: di,
+    weekStr
+  });
+  localStorage.setItem('rp_weekpoints',JSON.stringify(weekPoints));
+  closeOverlay('addPtOverlay');
+  renderWeek();
+  showToast('✅ Point ajouté');
+}
+
+function deletePt(id) {
+  weekPoints = weekPoints.filter(p=>p.id!==id);
+  localStorage.setItem('rp_weekpoints',JSON.stringify(weekPoints));
+  renderWeek();
+}
+
+// ── QR CODE ───────────────────────────────────────────────────
+function openQrScanner() { openOverlay('qrOverlay'); }
+
+function generateQr() {
+  const text = document.getElementById('qrInput').value.trim();
+  if(!text) { showToast('⚠ Entrez un texte'); return; }
+  const box = document.getElementById('qrCanvas');
+  box.innerHTML = '';
+  if(qrInstance) { qrInstance.clear(); qrInstance=null; }
+  qrInstance = new QRCode(box, {
+    text,
+    width: 200, height: 200,
+    colorDark: '#0c0d10',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  document.getElementById('qrBox').style.display='inline-block';
+  document.getElementById('qrLabel').textContent = text;
+}
+
+// ── THÈME / COULEURS ──────────────────────────────────────────
+function loadTheme() {
+  const saved = localStorage.getItem('rp_accent');
+  if(saved) applyAccent(saved);
+}
+
+function renderSwatches() {
+  const saved = localStorage.getItem('rp_accent') || '#00c896';
+  document.getElementById('swatchGrid').innerHTML = COLORS.map(c=>`
+    <div class="swatch ${c===saved?'active':''}" style="background:${c};" onclick="applyAccent('${c}',this)"></div>
+  `).join('');
+}
+
+function applyAccent(color, el) {
+  document.documentElement.style.setProperty('--accent', color);
+  const r=parseInt(color.slice(1,3),16);
+  const g=parseInt(color.slice(3,5),16);
+  const b=parseInt(color.slice(5,7),16);
+  document.documentElement.style.setProperty('--accent-rgb',`${r},${g},${b}`);
+  localStorage.setItem('rp_accent', color);
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  showToast('🎨 Thème appliqué');
+}
+
+function applyCustomColor() {
+  const c = document.getElementById('customColor').value;
+  applyAccent(c);
+  renderSwatches();
+}
+
+// ── OVERLAY ───────────────────────────────────────────────────
+function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function openSettings() { renderSwatches(); openOverlay('settingsOverlay'); }
+
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ── UTILS ─────────────────────────────────────────────────────
+function fmtSec(s) {
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sc=s%60;
+  return h ? `${h}h${String(m).padStart(2,'0')}m` : `${m}m${String(sc).padStart(2,'0')}s`;
+}
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+</script>
+</body>
+</html>
